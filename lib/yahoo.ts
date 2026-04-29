@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import yahooFinance from "yahoo-finance2";
+import YahooFinance from "yahoo-finance2";
+
+const yf = new (YahooFinance as any)({ suppressNotices: ["yahooSurvey"] });
 
 async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
   let lastError: unknown;
@@ -17,13 +19,11 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
 }
 
 export function getQuote(symbol: string): Promise<any> {
-  return withRetry(() => yahooFinance.quote(symbol) as Promise<any>);
+  return withRetry(() => yf.quote(symbol));
 }
 
 export function getQuoteSummary(symbol: string, modules: string[]): Promise<any> {
-  return withRetry(() =>
-    (yahooFinance.quoteSummary as any)(symbol, { modules })
-  );
+  return withRetry(() => yf.quoteSummary(symbol, { modules }));
 }
 
 export function getChart(
@@ -32,13 +32,11 @@ export function getChart(
   period2: string | Date,
   interval: string
 ): Promise<any> {
-  return withRetry(() =>
-    (yahooFinance.chart as any)(symbol, { period1, period2, interval })
-  );
+  return withRetry(() => yf.chart(symbol, { period1, period2, interval }));
 }
 
 export function getSearch(query: string): Promise<any> {
-  return withRetry(() => yahooFinance.search(query) as Promise<any>);
+  return withRetry(() => yf.search(query));
 }
 
 export function meta() {
